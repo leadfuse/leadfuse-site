@@ -6,7 +6,7 @@ Marketing site for LEADFUSE, served by GitHub Pages from the `main` branch (cust
 - `SiteNav.dc.html` / `SiteFooter.dc.html` are shared components; `_ds/` is the LEADFUSE design system (`.nojekyll` keeps GitHub from hiding it); `vendor/` self-hosts React and Babel.
 - Nav links for pages not yet exported (Services, Results) point to `#`. Careers points to `/careers/`, Resources (nav and footer) to `/resources/`.
 - `sitemap.xml` lists the public pages for Google (robots.txt points at it). Add a line there for every new public page.
-- Any remaining link to https://apply.leadfuse.co forwards utm_*, fbclid and formsource from the current URL. The footer's apply link now points at `/apply/`.
+- "Book my call" on the home page, About page and nav goes to https://leadfuse.co/apply/ (never apply.leadfuse.co, which is Meta ads only). Any utm_*, fbclid and formsource on the current URL is forwarded onto that link.
 
 Push to `main` = live in about a minute.
 

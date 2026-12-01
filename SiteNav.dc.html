@@ -52,7 +52,7 @@
   </sc-if>
 </nav>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;100%&quot;, &quot;height&quot;: 140}, &quot;active&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;&quot;, &quot;home&quot;, &quot;about&quot;, &quot;services&quot;, &quot;results&quot;, &quot;careers&quot;, &quot;resources&quot;, &quot;book&quot;], &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;bookingUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://apply.leadfuse.co&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;100%&quot;, &quot;height&quot;: 140}, &quot;active&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;&quot;, &quot;home&quot;, &quot;about&quot;, &quot;services&quot;, &quot;results&quot;, &quot;careers&quot;, &quot;resources&quot;, &quot;book&quot;], &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;bookingUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://leadfuse.co/apply/&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
 class Component extends DCLogic {
   state = { isMobile: typeof window !== 'undefined' && window.innerWidth <= 820, open: false };
   componentDidMount() {
@@ -71,7 +71,7 @@ class Component extends DCLogic {
       showBurger: isMobile,
       menuOpen: isMobile && open,
       ctaMargin: isMobile ? 'auto' : '0',
-      bookingUrl: this.props.bookingUrl ?? 'Book.dc.html',
+      bookingUrl: this.props.bookingUrl ?? 'https://leadfuse.co/apply/',
       toggleMenu: () => this.setState(s => ({ open: !s.open })),
       closeMenu: () => this.setState({ open: false }),
       bar1: open ? 'translateY(7px) rotate(45deg)' : 'none',
