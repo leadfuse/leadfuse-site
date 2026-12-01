@@ -634,7 +634,7 @@ image-slot[data-filled]+.avi{display:none}
 
 <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script="" data-props="{&quot;autoplay&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;How it works&quot;}, &quot;bookingUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://apply.leadfuse.co&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Global&quot;}}">
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;autoplay&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;How it works&quot;}, &quot;bookingUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://leadfuse.co/apply/&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Global&quot;}}">
 class Component extends DCLogic {
   state = { faq: 1, step: 1, cmp: 'lf', isMobile: typeof window !== 'undefined' && window.innerWidth <= 760 };
   paused = false;
@@ -717,7 +717,7 @@ class Component extends DCLogic {
     if (c && b && c.scrollWidth > c.clientWidth) c.scrollTo({ left: b.offsetLeft - 4, behavior: 'smooth' });
   }
   renderVals() {
-    const v = { bookingUrl: this.props.bookingUrl ?? 'Book.dc.html', isMobile: this.state.isMobile, notMobile: !this.state.isMobile, cmpMobile: this.state.isMobile, cmpDesktop: !this.state.isMobile, cmpIsLf: this.state.cmp === 'lf', cmpIsOther: this.state.cmp === 'other', cmpLf: () => this.setState({ cmp: 'lf' }), cmpOther: () => this.setState({ cmp: 'other' }), cmpLfBg: this.state.cmp === 'lf' ? '#0A0A0A' : 'transparent', cmpLfFg: this.state.cmp === 'lf' ? '#fff' : '#5A5A5A', cmpOtherBg: this.state.cmp === 'other' ? '#0A0A0A' : 'transparent', cmpOtherFg: this.state.cmp === 'other' ? '#fff' : '#5A5A5A', wallMobile: !!this.state.wallNarrow, wallDesktop: !this.state.wallNarrow, wallBtnPad: this.state.isMobile ? '23px 30px' : '21px 38px', wallBtnSize: this.state.isMobile ? '16px' : '15px', phoneW: this.state.isMobile ? 280 : 300, phoneH: 600, panelH: this.state.isMobile ? '520px' : '560px', adsPadB: this.state.isMobile ? '120px' : '110px', lensScale: this.state.isMobile ? .9 : 1.2, dur: this.state.step === 3 ? '20s' : '5s', threeCols: !this.state.isMobile, twoCols: this.state.isMobile };
+    const v = { bookingUrl: this.props.bookingUrl ?? 'https://leadfuse.co/apply/', isMobile: this.state.isMobile, notMobile: !this.state.isMobile, cmpMobile: this.state.isMobile, cmpDesktop: !this.state.isMobile, cmpIsLf: this.state.cmp === 'lf', cmpIsOther: this.state.cmp === 'other', cmpLf: () => this.setState({ cmp: 'lf' }), cmpOther: () => this.setState({ cmp: 'other' }), cmpLfBg: this.state.cmp === 'lf' ? '#0A0A0A' : 'transparent', cmpLfFg: this.state.cmp === 'lf' ? '#fff' : '#5A5A5A', cmpOtherBg: this.state.cmp === 'other' ? '#0A0A0A' : 'transparent', cmpOtherFg: this.state.cmp === 'other' ? '#fff' : '#5A5A5A', wallMobile: !!this.state.wallNarrow, wallDesktop: !this.state.wallNarrow, wallBtnPad: this.state.isMobile ? '23px 30px' : '21px 38px', wallBtnSize: this.state.isMobile ? '16px' : '15px', phoneW: this.state.isMobile ? 280 : 300, phoneH: 600, panelH: this.state.isMobile ? '520px' : '560px', adsPadB: this.state.isMobile ? '120px' : '110px', lensScale: this.state.isMobile ? .9 : 1.2, dur: this.state.step === 3 ? '20s' : '5s', threeCols: !this.state.isMobile, twoCols: this.state.isMobile };
     for (let i = 1; i <= 8; i++) {
       const open = this.state.faq === i;
       v['faq' + i] = open;
@@ -748,7 +748,7 @@ class Component extends DCLogic {
 @media print{#__claude_design_branding{display:none}}</style><button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button></div><script>
 (function(){var q=location.search;if(!q||q.length<2)return;var keep=/^(utm_[a-z]+|fbclid|formsource)$/i,out=[];
 q.slice(1).split('&').forEach(function(kv){var k=kv.split('=')[0];if(keep.test(k))out.push(kv)});if(!out.length)return;
-function fix(){document.querySelectorAll('a[href^="https://apply.leadfuse.co"]').forEach(function(a){if(a.href.indexOf('utm_')>-1)return;a.href+=(a.href.indexOf('?')>-1?'&':'?')+out.join('&')})}
+function fix(){document.querySelectorAll('a[href^="https://leadfuse.co/apply"]').forEach(function(a){if(a.href.indexOf('utm_')>-1)return;a.href+=(a.href.indexOf('?')>-1?'&':'?')+out.join('&')})}
 fix();setTimeout(fix,1500);setTimeout(fix,4000)})();
 </script>
 </body></html>
