@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+N:;Caruso's Auto Boutique;;;
+FN:Caruso's Auto Boutique
+ORG:Caruso's Auto Boutique
+TEL;TYPE=WORK,VOICE,pref:+19733709536
+ADR;TYPE=WORK:;Ste 1;273 Franklin Rd;Randolph;NJ;07869;USA
+NOTE:We text and call you from this number about your quote.
+END:VCARD
