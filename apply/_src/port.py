@@ -10,11 +10,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 SITE = HERE.parent.parent
 SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/Users/fuseai/Documents/client-leadfuse-funnel/deploy")
 PAGES = {"booking.html": "book", "book-red.html": "not-ready", "confirmation.html": "confirmation"}
-ASSETS = ["favicon-32.png", "logo-silver@4x.png", "confirm-calendar-invite.jpg", "confirm-text-thread.jpg"]
+ASSETS = ["trustpilot-logo-black.svg", "favicon-32.png", "logo-silver@4x.png", "confirm-calendar-invite.jpg", "confirm-text-thread.jpg"]
 
 def port(name, html):
     html = re.sub(r'<script>\s*/\* Site traffic\..*?</script>\s*', '', html, flags=re.S)       # the ads-side bounce never ships here
     html = html.replace('src="./attribution.js"', 'src="/attribution.js"').replace('src="./meta-pixel.js"', 'src="/meta-pixel.js"').replace('src="./support.js"', 'src="/support.js"').replace('src="./test-mode.js"', 'src="/test-mode.js"')
+    html = re.sub(r'src="\./reviews\.js', 'src="/reviews.js', html)
     html = re.sub(r'(["\'(])(assets|vendor|_ds)/', r'\1/\2/', html)                               # every relative asset path becomes absolute
     html = html.replace("(red ? '/book-red' : '/') + window.location.search", "(red ? '/apply/not-ready/' : '/apply/') + window.location.search")
     html = html.replace("const to = '/confirmation' + window.location.search;", "const to = '/apply/confirmation/' + window.location.search;")
@@ -36,7 +37,8 @@ if "NO META FROM THE BROWSER" in _keep and "NO META FROM THE BROWSER" not in _px
     _px = _px[:_line_end] + _blk + _px[_line_end:]
 (SITE / "meta-pixel.js").write_text(_px); print("meta-pixel.js (site no-Meta rule kept)")
 shutil.copy2(SRC / "test-mode.js", SITE / "test-mode.js"); print("test-mode.js")
-shutil.copy2(SRC / "apply-form.js", SITE / "apply-form.js"); print("apply-form.js (our own application form; /apply-config.js is this site's own and is not copied)")
+shutil.copy2(SRC / "apply-form.js", SITE / "apply-form.js"); (SITE / "reviews.js").write_text((SRC / "reviews.js").read_text().replace('src="assets/', 'src="/assets/')); print("reviews.js (review rows; logo path made absolute)")
+print("apply-form.js (our own application form; /apply-config.js is this site's own and is not copied)")
 for a in ASSETS:
     if (SRC / "assets" / a).exists(): shutil.copy2(SRC / "assets" / a, SITE / "assets" / a)
 if (SRC / "assets" / "proof").is_dir():
