@@ -1,7 +1,8 @@
 /*
  * LEADFUSE application form (our own, replaces the Typeform). See APPLY-FORM.md at the repo root.
  *
- * One question per screen, then one contact screen. On submit it:
+ * Dec 12 2026 (v2): one page, in the same style as the client quote form (field names inside the boxes,
+ * tap-once answers). Same questions, same saved values, same grade, same payload. On submit it:
  *   1. grades the answers in the browser with the App's rule (green / yellow / red),
  *   2. POSTs one JSON object to the App inbound webhook (apply-config.js WEBHOOK_URL),
  *   3. sends the visitor where the Typeform did: green/yellow -> /book?email=..., red -> /book-red,
@@ -27,6 +28,11 @@
      Questions 1 to 4 are word for word the roadmap quiz's (roadmap-source/src/lib/quiz-data.ts q0, qe, qa, q1):
      change them in both places. ---------- */
   var SERVICE = ['Detailing', 'Ceramic coating / paint correction', 'PPF / window tint', 'Wraps', 'Something else'];
+  /* Dec 12 2026 (Sebastian): what the visitor SEES for "What do you mainly offer?". Each shown label saves one of the
+     App's existing SERVICE values above, so nothing downstream changes. Paint correction is off the list.
+     PPF/Wraps has no single App value: it saves "PPF / window tint" until Sebastian decides. */
+  var SERVICE_SHOW = [['Detailing', 'Detailing'], ['Ceramic Coating', 'Ceramic coating / paint correction'],
+    ['PPF/Wraps', 'PPF / window tint'], ['Window Tint', 'PPF / window tint'], ['Something else', 'Something else']];
   var OTHER = 'Something else'; /* opens a short "What do you offer?" box, sent as lead_other_service */
   var TEAM = ['Just me, no revenue yet', 'Just me, with some revenue', '2 to 3', '4 to 9', '10 or more'];
   var REVENUE = ['Under $5K', '$5K to $10K', '$10K to $15K', '$15K to $25K', '$25K to $50K', 'Over $50K'];
@@ -39,7 +45,7 @@
   var REV_FLOOR = 2, ADS_FLOOR = 2;
 
   var QUESTIONS = [
-    { key: 'lead_main_service', title: 'What do you mainly offer?', options: SERVICE },
+    { key: 'lead_main_service', title: 'What do you mainly offer?', options: SERVICE, show: SERVICE_SHOW },
     { key: 'lead_team_size', title: 'How many full-time technicians do you have, counting you?', options: TEAM },
     { key: 'lead_ad_spend', title: 'Daily ad spend (approximate)', options: AD_SPEND },
     { key: 'lead_revenue', title: 'Monthly revenue (approximate)', options: REVENUE },
@@ -103,44 +109,41 @@
 
   /* ---------- Look (scoped under .lfa; matches the roadmap quiz box) ---------- */
   var CSS = [
-    '.lfa{box-sizing:border-box;background:#fff;color:#111;padding:20px 18px 22px;min-height:460px;display:flex;flex-direction:column;font-family:var(--font-sans,Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);-webkit-font-smoothing:antialiased;text-align:left}',
+    /* Dec 12 2026: the client quote form's look in LEADFUSE colors: white form, field names inside the boxes, tap-once answers. */
+    '.lfa{box-sizing:border-box;background:#fff;color:#0F172A;padding:22px 18px 24px;font-family:var(--font-sans,Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);-webkit-font-smoothing:antialiased;text-align:left}',
     '.lfa *,.lfa *:before,.lfa *:after{box-sizing:border-box}',
-    '@media(min-width:640px){.lfa{padding:28px 28px 26px}}',
-    '.lfa-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#6B6B70;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}',
-    '.lfa-bar{height:6px;border-radius:999px;background:#ECECEE;overflow:hidden;margin-bottom:22px}',
-    '.lfa-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#E50011,#F53D00);transition:width .3s ease}',
-    '.lfa-body{flex:1;display:flex;flex-direction:column;justify-content:center}',
-    '.lfa-step{animation:lfaIn .25s ease both}',
-    '.lfa-step.back{animation-name:lfaBack}',
-    '@keyframes lfaIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}',
-    '@keyframes lfaBack{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}',
-    '.lfa h3{margin:0 0 6px;font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.01em;text-align:center;color:#111}',
-    '@media(min-width:640px){.lfa h3{font-size:21px}}',
-    '.lfa-sub{margin:0 0 4px;text-align:center;font-size:14px;color:#6B6B70}',
-    '.lfa-opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}',
-    '.lfa-opt{width:100%;min-height:54px;padding:14px 16px;border-radius:12px;border:1px solid #E3E3E6;background:#F6F6F7;color:#111;font-family:inherit;font-size:15.5px;font-weight:500;line-height:1.35;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;-webkit-tap-highlight-color:transparent}',
-    '.lfa-opt:hover{border-color:#C9C9CE}',
-    '.lfa-opt:active{transform:scale(.99)}',
-    '.lfa-opt.on{background:rgba(229,0,17,.08);border-color:#E50011}',
-    '.lfa-opt:focus-visible,.lfa-in:focus-visible,.lfa-go:focus-visible,.lfa-prev:focus-visible{outline:2px solid #E50011;outline-offset:2px}',
-    '.lfa-prev{display:flex;align-items:center;gap:6px;margin:14px auto 0;padding:8px 10px;background:none;border:0;color:#6B6B70;font-family:inherit;font-size:13px;font-weight:400;cursor:pointer}',
-    '.lfa-prev:hover{color:#111}',
-    '.lfa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}',
-    '.lfa-fields{display:flex;flex-direction:column;gap:10px;margin-top:14px}',
-    '.lfa-in{width:100%;height:56px;padding:0 16px;border-radius:10px;border:1px solid #D4D4D8;background:#fff;color:#111;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none}',
-    '.lfa-in::placeholder{color:#9A9AA0}',
+    '@media(min-width:640px){.lfa{padding:30px 28px 28px}}',
+    '.lfa-f{display:flex;flex-direction:column;gap:12px;margin:0}',
+    '.lfa-w{position:relative}',
+    '.lfa-in{display:block;width:100%;height:58px;margin:0;padding:25px 16px 7px;border-radius:12px;border:1px solid #D9DEE7;background:#EEF1F6;color:#0F172A;font-family:inherit;font-size:16px;line-height:22px;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s,box-shadow .15s}',
+    '.lfa-in::placeholder{color:transparent;opacity:0}',
+    '.lfa-in:focus{outline:none;border-color:#E50011;background:#fff;box-shadow:0 0 0 3px rgba(229,0,17,.12)}',
     '.lfa-in.bad{border-color:#E50011;background:#FFF7F7}',
-    '.lfa-err{margin:2px 0 0;color:#C4000F;font-size:13px;line-height:1.35;text-align:left;min-height:0}',
-    '.lfa-go{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;margin-top:16px;padding:18px 24px;border:0;border-radius:10px;background:#E50011;color:#fff;font-family:inherit;font-size:15px;font-weight:600;line-height:1;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 40px rgba(229,0,17,.35);transition:background .2s,transform .2s}',
-    '.lfa-go:hover{background:#FF1524;transform:translateY(-1px)}',
-    '.lfa-go:active{background:#AB000C;transform:none}',
+    '.lfa-lab{position:absolute;left:17px;top:19px;max-width:calc(100% - 34px);margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;color:#64748B;font-size:15px;font-weight:500;line-height:20px;transition:top .15s ease,font-size .15s ease}',
+    '.lfa-lab b,.lfa-qt b{color:#E50011;font-weight:600}',
+    '.lfa-in:focus+.lfa-lab,.lfa-in:not(:placeholder-shown)+.lfa-lab{top:8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:14px}',
+    '.lfa-q{margin-top:10px}',
+    '.lfa-qt{display:block;margin:0 0 10px;color:#0F172A;font-size:16px;font-weight:700;line-height:22px;letter-spacing:0;-webkit-hyphens:none;hyphens:none}',
+    '.lfa-sub{margin:-6px 0 10px;color:#64748B;font-size:13px;line-height:1.4}',
+    '.lfa-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
+    '.lfa-ch.one{grid-template-columns:1fr}',
+    '.lfa-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:10px 12px;border:1px solid #CBD5E1;border-radius:12px;background:#F8FAFC;color:#334155;font-family:inherit;font-size:14px;font-weight:500;line-height:1.25;letter-spacing:0;text-align:left;text-transform:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}',
+    '.lfa-opt:before{content:"";flex:0 0 18px;height:18px;border-radius:50%;border:2px solid #94A3B8;background:#fff}',
+    '.lfa-opt:hover{border-color:#94A3B8}',
+    '.lfa-opt.on{border-color:#E50011;background:#fff;box-shadow:0 0 0 1px #E50011 inset;color:#0F172A;font-weight:600}',
+    '.lfa-opt.on:before{border:5px solid #E50011}',
+    '.lfa-opt:focus-visible,.lfa-in:focus-visible,.lfa-go:focus-visible{outline:2px solid #E50011;outline-offset:2px}',
+    '.lfa-other{margin-top:8px}',
+    '.lfa-err{display:block;margin:6px 0 0;color:#C4000F;font-size:13px;font-weight:600;line-height:1.35}',
+    '.lfa-err:empty{display:none}',
+    '.lfa-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:18px;padding:16px 24px;border:0;border-radius:12px;background:#E50011;color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}',
+    '.lfa-go:hover{background:#C9000F}',
+    '.lfa-go:active{background:#AB000C}',
     '.lfa-go[disabled]{opacity:.7;cursor:default}',
-    '.lfa-fine{margin:10px 0 0;text-align:center;font-size:11px;color:#8A8A90}',
     '.lfa-wait{position:fixed;inset:0;z-index:99999;background:rgba(8,8,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:600 17px/1.4 system-ui,-apple-system,sans-serif;text-align:center;padding:24px}',
     '.lfa-wait span{width:34px;height:34px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:lfaSpin .8s linear infinite}',
     '.lfa-wait small{font-weight:400;font-size:14px;color:rgba(255,255,255,.6)}',
-    '@keyframes lfaSpin{to{transform:rotate(360deg)}}',
-    '@media(prefers-reduced-motion:reduce){.lfa-step{animation:none}.lfa-bar i{transition:none}}'
+    '@keyframes lfaSpin{to{transform:rotate(360deg)}}'
   ].join('\n');
 
   function injectCss() {
@@ -170,124 +173,113 @@
     opts = opts || {};
     injectCss();
 
-    var answers = {};
-    var otherService = '';
-    var contact = { first_name: '', last_name: '', business_name: '', email: '', phone: '' };
-    var step = 0;
-    var total = QUESTIONS.length + 1;
-    var sending = false;
-
     var box = h('div', { class: 'lfa', id: 'lf-apply-form' });
-    var topLeft = h('span');
-    var topRight = h('span');
-    var fill = h('i');
-    var body = h('div', { class: 'lfa-body', 'aria-live': 'polite' });
-    box.appendChild(h('div', { class: 'lfa-top' }, [topLeft, topRight]));
-    box.appendChild(h('div', { class: 'lfa-bar', 'aria-hidden': 'true' }, [fill]));
-    box.appendChild(body);
     root.innerHTML = '';
     root.appendChild(box);
 
-    function prevBtn(onClick) {
-      return h('button', { type: 'button', class: 'lfa-prev', onclick: onClick, text: '← Previous' });
+    var answers = {};
+    var otherService = '';
+    var contact = { first_name: '', last_name: '', business_name: '', email: '', phone: '' };
+    var sending = false;
+    var errs = {};
+
+    function errEl(key) { var e = h('p', { class: 'lfa-err', role: 'alert', id: 'lfa-err-' + key }); errs[key] = e; return e; }
+    function clearErr(key) { if (errs[key]) errs[key].textContent = ''; }
+
+    /* A text box with its name inside, like the client quote form. */
+    function field(name, label, attrs) {
+      var id = 'lfa-' + name;
+      var el = h('input', Object.assign({ class: 'lfa-in', name: name, id: id, placeholder: ' ', 'aria-required': 'true', 'aria-describedby': 'lfa-err-' + name }, attrs));
+      var lab = h('label', { class: 'lfa-lab', for: id }, [document.createTextNode(label + ' '), h('b', { text: '*', 'aria-hidden': 'true' })]);
+      return h('div', { class: 'lfa-w' }, [el, lab, errEl(name)]);
     }
 
-    function draw(dir) {
-      var pct = Math.round(((step + 1) / total) * 100);
-      topLeft.textContent = step < QUESTIONS.length ? 'Question ' + (step + 1) + ' of ' + QUESTIONS.length : 'Last step';
-      topRight.textContent = pct + '%';
-      fill.style.width = pct + '%';
-      body.innerHTML = '';
-      var wrap = h('div', { class: 'lfa-step' + (dir < 0 ? ' back' : '') });
-      if (step < QUESTIONS.length) drawQuestion(wrap); else drawContact(wrap);
-      body.appendChild(wrap);
-    }
-
-    function drawQuestion(wrap) {
-      var q = QUESTIONS[step];
-      var id = 'lfa-q' + step;
-      wrap.appendChild(h('h3', { id: id, text: q.title }));
-      if (q.sub) wrap.appendChild(h('p', { class: 'lfa-sub', text: q.sub }));
-      var list = h('div', { class: 'lfa-opts', role: 'group', 'aria-labelledby': id });
-      q.options.forEach(function (label) {
-        var on = answers[q.key] === label;
-        list.appendChild(h('button', {
-          type: 'button', class: 'lfa-opt' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', text: label,
-          onclick: function (ev) {
-            if (wrap.getAttribute('data-done')) return; /* one tap per screen, no double-advance */
-            answers[q.key] = label;
-            Array.prototype.forEach.call(list.children, function (b) { b.className = 'lfa-opt'; b.setAttribute('aria-pressed', 'false'); });
-            ev.currentTarget.className = 'lfa-opt on';
-            ev.currentTarget.setAttribute('aria-pressed', 'true');
-            if (q.key === 'lead_main_service' && label === OTHER) { showOther(); return; }
-            if (other) { other.remove(); other = null; }
-            wrap.setAttribute('data-done', '1');
-            setTimeout(function () { step += 1; draw(1); }, 180);
-          }
-        }));
-      });
-      wrap.appendChild(list);
-      /* "Something else": a short "What do you offer?" box, then Continue. */
+    /* A question answered with one tap. data-v is what the App saves; the button text is what people read. */
+    function question(q) {
+      var id = 'lfa-qt-' + q.key;
+      var pairs = q.show || q.options.map(function (o) { return [o, o]; });
+      var longest = pairs.reduce(function (m, p) { return Math.max(m, p[0].length); }, 0);
+      var list = h('div', { class: 'lfa-ch' + (longest > 24 ? ' one' : ''), role: 'radiogroup', 'aria-labelledby': id, 'data-key': q.key });
       var other = null;
+      pairs.forEach(function (p) {
+        var b = h('button', { type: 'button', class: 'lfa-opt', role: 'radio', 'aria-checked': 'false', 'data-v': p[1], text: p[0],
+          onclick: function () {
+            answers[q.key] = p[1];
+            Array.prototype.forEach.call(list.children, function (x) { x.className = 'lfa-opt'; x.setAttribute('aria-checked', 'false'); });
+            b.className = 'lfa-opt on'; b.setAttribute('aria-checked', 'true');
+            clearErr(q.key);
+            if (q.key === 'lead_main_service') {
+              if (p[1] === OTHER) showOther(); else if (other) { other.remove(); other = null; otherService = ''; }
+            }
+          } });
+        list.appendChild(b);
+      });
+      var title = h('span', { class: 'lfa-qt', id: id }, [document.createTextNode(q.title + ' '), h('b', { text: '*', 'aria-hidden': 'true' })]);
+      var wrap = h('div', { class: 'lfa-q', id: 'lfa-q-' + q.key }, [title]);
+      if (q.sub) wrap.appendChild(h('p', { class: 'lfa-sub', text: q.sub }));
+      wrap.appendChild(list);
+      wrap.appendChild(errEl(q.key));
+      /* "Something else": a short "What do you offer?" box under the answers (2+ characters). */
       function showOther() {
         if (other) return;
-        var box = h('input', { class: 'lfa-in', name: 'other_service', id: 'lfa-other_service', type: 'text', placeholder: 'What do you offer?', 'aria-label': 'What do you offer?', maxlength: '200' });
-        box.value = otherService;
-        var go = h('button', { type: 'submit', class: 'lfa-go', text: 'Continue' });
-        var sync = function () { otherService = box.value; if (box.value.trim().length >= 2) go.removeAttribute('disabled'); else go.setAttribute('disabled', 'disabled'); };
-        box.addEventListener('input', sync);
-        other = h('form', { class: 'lfa-fields', novalidate: 'novalidate', onsubmit: function (ev) {
-          ev.preventDefault();
-          if (otherService.trim().length < 2 || wrap.getAttribute('data-done')) return;
-          wrap.setAttribute('data-done', '1');
-          step += 1; draw(1);
-        } }, [box, go]);
+        var ob = h('input', { class: 'lfa-in', name: 'other_service', id: 'lfa-other_service', type: 'text', placeholder: ' ', maxlength: '200', autocomplete: 'off' });
+        ob.addEventListener('input', function () { otherService = ob.value; clearErr(q.key); });
+        other = h('div', { class: 'lfa-w lfa-other' }, [ob, h('label', { class: 'lfa-lab', for: 'lfa-other_service', text: 'What do you offer?' })]);
         list.parentNode.insertBefore(other, list.nextSibling);
-        sync();
-        try { box.focus(); } catch (e) {}
+        try { ob.focus({ preventScroll: true }); } catch (e) {}
       }
-      if (q.key === 'lead_main_service' && answers[q.key] === OTHER) showOther();
-      if (step > 0) wrap.appendChild(prevBtn(function () { step -= 1; draw(-1); }));
+      return wrap;
     }
 
-    function input(name, attrs) {
-      var el = h('input', Object.assign({ class: 'lfa-in', name: name, id: 'lfa-' + name }, attrs));
-      el.value = contact[name] || '';
-      el.addEventListener('input', function () { contact[name] = el.value; el.classList.remove('bad'); err.textContent = ''; });
-      return el;
-    }
-    var err = h('p', { class: 'lfa-err', role: 'alert' });
+    var f = h('form', { class: 'lfa-f', novalidate: 'novalidate', onsubmit: function (ev) { ev.preventDefault(); submit(f); } });
+    [
+      field('full_name', 'Full Name', { type: 'text', autocomplete: 'name', autocapitalize: 'words', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next', maxlength: '100' }),
+      field('phone', 'Phone', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', enterkeyhint: 'next', maxlength: '20' }),
+      field('email', 'Email', { type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'next', maxlength: '255' }),
+      field('business_name', 'Business Name', { type: 'text', autocomplete: 'organization', autocapitalize: 'words', enterkeyhint: 'done', maxlength: '100' })
+    ].forEach(function (w) {
+      var el = w.querySelector('input');
+      el.addEventListener('input', function () { el.classList.remove('bad'); clearErr(el.name); });
+      f.appendChild(w);
+    });
+    QUESTIONS.forEach(function (q) { f.appendChild(question(q)); });
+    f.appendChild(h('button', { type: 'submit', class: 'lfa-go', text: 'Submit my application' }));
+    box.appendChild(f);
 
-    function drawContact(wrap) {
-      err.textContent = '';
-      var f = h('form', { novalidate: 'novalidate', onsubmit: function (ev) { ev.preventDefault(); submit(f); } });
-      f.appendChild(h('h3', { text: 'Last step. Where do we reach you?' }));
-      var first = input('first_name', { type: 'text', autocomplete: 'given-name', placeholder: 'First name', maxlength: '50', 'aria-label': 'First name' });
-      var last = input('last_name', { type: 'text', autocomplete: 'family-name', placeholder: 'Last name', maxlength: '50', 'aria-label': 'Last name' });
-      var biz = input('business_name', { type: 'text', autocomplete: 'organization', placeholder: 'Business name', maxlength: '100', 'aria-label': 'Business name' });
-      var em = input('email', { type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Email', maxlength: '255', 'aria-label': 'Email' });
-      var ph = input('phone', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: 'Cell phone (US or Canada)', maxlength: '20', 'aria-label': 'Cell phone' });
-      f.appendChild(h('div', { class: 'lfa-fields' }, [h('div', { class: 'lfa-grid' }, [first, last]), biz, em, ph, err]));
-      f.appendChild(h('button', { type: 'submit', class: 'lfa-go', text: 'Submit my application' }));
-      f.appendChild(h('p', { class: 'lfa-fine', text: 'We will never sell or spam your information.' }));
-      f.appendChild(prevBtn(function () { step -= 1; draw(-1); }));
-      wrap.appendChild(f);
+    /* Full Name -> first name (first word) and last name (the rest). All-lowercase or ALL-CAPS words get a capital. */
+    function cap(w) {
+      if (w !== w.toLowerCase() && w !== w.toUpperCase()) return w;
+      return w.toLowerCase().replace(/(^|[-'’])([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); });
     }
+    function splitName(v) { var p = String(v || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).map(cap); return { f: p[0] || '', l: p.slice(1).join(' ') }; }
 
-    function fail(f, name, msg) {
-      var el = f.querySelector('[name="' + name + '"]');
-      if (el) { el.classList.add('bad'); el.focus(); }
-      err.textContent = msg;
+    function fail(key, msg) {
+      if (errs[key]) errs[key].textContent = msg;
+      var el = f.querySelector('input[name="' + key + '"]');
+      var target = el || document.getElementById('lfa-q-' + key);
+      if (el) el.classList.add('bad');
+      try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
       return false;
     }
 
-    function validate(f) {
+    function validate() {
+      Object.keys(errs).forEach(clearErr);
       Array.prototype.forEach.call(f.querySelectorAll('.lfa-in'), function (el) { el.classList.remove('bad'); });
-      if (!contact.first_name.trim()) return fail(f, 'first_name', 'Enter your first name.');
-      if (!contact.last_name.trim()) return fail(f, 'last_name', 'Enter your last name.');
-      if (!contact.business_name.trim()) return fail(f, 'business_name', 'Enter your business name.');
-      if (!EMAIL_RE.test(contact.email.trim())) return fail(f, 'email', 'Enter a real email, like name@business.com.');
-      if (!phoneE164(contact.phone)) return fail(f, 'phone', 'Enter a 10-digit US or Canada cell number, like (209) 555-0123.');
+      var v = function (n) { return (f.querySelector('input[name="' + n + '"]') || {}).value || ''; };
+      var s = splitName(v('full_name'));
+      contact.first_name = s.f; contact.last_name = s.l;
+      contact.phone = v('phone'); contact.email = v('email'); contact.business_name = v('business_name');
+      if (!s.f) return fail('full_name', 'Enter your first and last name.');
+      if (!s.l) return fail('full_name', 'Add your last name too.');
+      if (!phoneE164(contact.phone)) return fail('phone', 'Enter a 10-digit US or Canada cell number, like (209) 555-0123.');
+      if (!EMAIL_RE.test(contact.email.trim())) return fail('email', 'Enter a real email, like name@business.com.');
+      if (!contact.business_name.trim()) return fail('business_name', 'Enter your business name.');
+      for (var i = 0; i < QUESTIONS.length; i++) {
+        var q = QUESTIONS[i];
+        if (!answers[q.key]) return fail(q.key, 'Pick one.');
+        if (q.key === 'lead_main_service' && answers[q.key] === OTHER && otherService.trim().length < 2) return fail(q.key, 'Tell us what you offer.');
+      }
       return true;
     }
 
@@ -376,7 +368,7 @@
 
     function submit(f) {
       if (sending) return;
-      if (!validate(f)) return;
+      if (!validate()) return;
       sending = true;
       var btn = f.querySelector('.lfa-go');
       if (btn) btn.setAttribute('disabled', 'disabled');
@@ -399,7 +391,6 @@
       setTimeout(finish, 8000);
     }
 
-    draw(1);
   }
 
   window.LFApplyForm = { mode: mode, mount: mount, grade: grade, _phone: phoneE164, QUESTIONS: QUESTIONS };
