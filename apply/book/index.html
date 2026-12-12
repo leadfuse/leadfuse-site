@@ -50,6 +50,21 @@
 })();
 </script>
 <script src="/support.js"></script>
+<style>/* Client review rows (reviews.js) */
+.lf-reviews-mount{margin:0 -20px}
+.lf-rv{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.lf-rv::-webkit-scrollbar{display:none}
+.lf-rv.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.lf-rv+.lf-rv{margin-top:14px}
+.lf-rt{display:flex;align-items:stretch;gap:14px;width:max-content;padding:0 20px}
+.lf-rc{margin:0;width:300px;flex:0 0 300px;background:#fff;color:#0F172A;border-radius:18px;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--font-sans)}
+.lf-rs{color:#FBBC04;letter-spacing:2px;font-size:15px;line-height:1;margin-bottom:12px}
+.lf-rc blockquote{margin:0 0 16px;font-size:14.5px;line-height:1.55;color:#1E293B}
+.lf-rc figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:1.3;font-weight:700;color:#0F172A}
+.lf-rc img.tp{display:block;height:17px;width:auto;flex:none}
+@media (max-width:480px){.lf-rc{width:270px;flex-basis:270px}}
+</style>
+<script src="/reviews.js?v=2026-12-12d" defer></script>
 </head>
 <body>
 <x-dc>
@@ -150,20 +165,9 @@
   <section data-screen-label="Proof strip" style="border-top:1px solid rgba(255,255,255,.07);padding:clamp(56px,10vw,100px) 20px">
     <div style="max-width:1140px;margin:0 auto">
       <div style="text-align:center;margin-bottom:clamp(24px,5vw,36px)">
-        <h2 style="margin:0;font-size:clamp(24px,5.8vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.08;color:#fff;text-wrap:balance">What our clients are sending us <em style="font-family:var(--font-serif-display);font-style:italic;font-weight:400;color:#E50011">daily.</em></h2>
+        <h2 style="margin:0;font-size:clamp(24px,5.8vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.08;color:#fff;text-wrap:balance">What our customers <em style="font-family:var(--font-serif-display);font-style:italic;font-weight:400;color:#E50011">are saying.</em></h2>
       </div>
-      <div style="{{ proofWrapStyle }}">
-        <div style="{{ p0 }}"><img src="/assets/proof/slack-austin-elworth.jpg" alt="Austin Elworth, closed over $8K, $13K by end of day" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p1 }}"><img src="/assets/proof/slack-grayson-abercrombie.jpg" alt="Grayson Abercrombie, $26K on the schedule by the 7th, $11.3K next week" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p2 }}"><img src="/assets/proof/slack-price-dyer.png" alt="Price Dyer, $6K booked in 24 hours" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p3 }}"><img src="/assets/proof/slack-mike-reynoso.jpg" alt="Mike Reynoso, best week ever, about $8,000 off the SMS blast" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p4 }}"><img src="/assets/proof/slack-brayden-stacy.png" alt="Brayden Stacy, $8,178 closed, breaking $9K on the promo" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p5 }}"><img src="/assets/proof/slack-christian-douglas.jpg" alt="Christian Douglas, over $4K booked, closing the day at $6K" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p6 }}"><img src="/assets/proof/slack-pete-tienken.png" alt="Pete Tienken, $6,400 booked in 3 days" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p7 }}"><img src="/assets/proof/slack-trey-scott.png" alt="Trey Scott, several thousand booked in 24 hours" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p8 }}"><img src="/assets/proof/slack-jared-santana.png" alt="Jared Santana, $1,574 booked in one hour" style="width:100%;height:auto;display:block"></div>
-        <div style="{{ p9 }}"><img src="/assets/proof/slack-vincent-caruso.jpg" alt="Vincent Caruso, Slack result, raw screenshot" style="width:100%;height:auto;display:block"></div>
-      </div>
+      <div class="lf-reviews-mount"></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:clamp(28px,6vw,40px)">
         <x-import component-from-global-scope="LeadfuseDesignSystem_e3be75.GlowButton" size="lg" block="true" on-click="{{ scrollTop }}" dc-props="{{ ctaProps }}" hint-size="220px,62px" style="width:100%;max-width:440px">Pick my time</x-import>
       </div>
