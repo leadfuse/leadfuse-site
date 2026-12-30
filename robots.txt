@@ -3,5 +3,6 @@ Disallow: /apply/book
 Disallow: /apply/book-red
 Disallow: /apply/not-ready
 Disallow: /apply/confirmation
+Disallow: /preview/
 
 Sitemap: https://leadfuse.co/sitemap.xml
